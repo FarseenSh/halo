@@ -4,9 +4,12 @@ PYTHONPATH=. python - <<'RANKONCE'
 import hashlib
 import json
 import math
+import os
 import tempfile
 import time
 import unicodedata
+
+os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
 
 import pyarrow.parquet as pq
 import torch
@@ -24,6 +27,7 @@ STUDENT = ("LiquidAI/LFM2.5-1.2B-Instruct", "b9d816ab510f9a28dca37cb182e9da8b022
 TEACHER = ("Qwen/Qwen3-4B-Instruct-2507", "cdbee75f17c01a7cc42f958dc650907174af0554")
 DATA = ("HuggingFaceFW/fineweb-edu", "sample/10BT/000_00000.parquet", "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9")
 WARM, STEPS = 4, 16
+torch.use_deterministic_algorithms(True)
 set_seed(SEED)
 assert torch.cuda.is_available()
 source = hf_hub_download(DATA[0], DATA[1], repo_type="dataset", revision=DATA[2])
@@ -84,7 +88,13 @@ def measure(trainer, batches, optimizer):
     peak = torch.cuda.max_memory_allocated()
     values, gradients = torch.stack(scores).tolist(), torch.stack(norms).tolist()
     assert all(math.isfinite(v) for v in values + gradients) and min(gradients) > 0
+    updates = hashlib.sha256()
+    for p in trainer.model.parameters():
+        if p.requires_grad:
+            updates.update(p.detach().contiguous().view(torch.uint8).cpu().numpy().tobytes())
     return dict(
+        adapter_sha256=updates.hexdigest(),
+        targets_by_step=[b["input_ids"].numel() - 1 for b in batches],
         tokens=count,
         seconds=seconds,
         tokens_s=count / seconds,
@@ -148,6 +158,7 @@ with tempfile.TemporaryDirectory() as scratch:
         warm=WARM,
         steps=STEPS,
         vocab=list(map(len, tokens)),
+        deterministic=torch.are_deterministic_algorithms_enabled(),
     )
     print("RANKONCE_RESULT " + json.dumps(result, allow_nan=False), flush=True)
 RANKONCE

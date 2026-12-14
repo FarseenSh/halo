@@ -17,9 +17,12 @@ run:
     import hashlib
     import json
     import math
+    import os
     import tempfile
     import time
     import unicodedata
+
+    os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
 
     import pyarrow.parquet as pq
     import torch
@@ -37,6 +40,7 @@ run:
     TEACHER = ("Qwen/Qwen3-4B-Instruct-2507", "cdbee75f17c01a7cc42f958dc650907174af0554")
     DATA = ("HuggingFaceFW/fineweb-edu", "sample/10BT/000_00000.parquet", "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9")
     WARM, STEPS = 4, 16
+    torch.use_deterministic_algorithms(True)
     set_seed(SEED)
     assert torch.cuda.is_available()
     source = hf_hub_download(DATA[0], DATA[1], repo_type="dataset", revision=DATA[2])
@@ -97,7 +101,13 @@ run:
         peak = torch.cuda.max_memory_allocated()
         values, gradients = torch.stack(scores).tolist(), torch.stack(norms).tolist()
         assert all(math.isfinite(v) for v in values + gradients) and min(gradients) > 0
+        updates = hashlib.sha256()
+        for p in trainer.model.parameters():
+            if p.requires_grad:
+                updates.update(p.detach().contiguous().view(torch.uint8).cpu().numpy().tobytes())
         return dict(
+            adapter_sha256=updates.hexdigest(),
+            targets_by_step=[b["input_ids"].numel() - 1 for b in batches],
             tokens=count,
             seconds=seconds,
             tokens_s=count / seconds,
@@ -161,6 +171,7 @@ run:
             warm=WARM,
             steps=STEPS,
             vocab=list(map(len, tokens)),
+            deterministic=torch.are_deterministic_algorithms_enabled(),
         )
         print("RANKONCE_RESULT " + json.dumps(result, allow_nan=False), flush=True)
     RANKONCE
@@ -171,20 +182,46 @@ run:
 result:
   metric: Student next-token targets per second per GPU
   unit: tokens/s/GPU
-  baseline: 1453.878435137006
-  value: 1482.417573032406
+  baseline: 2619.5855048951717
+  value: 2892.4128098542674
   repeats: 4
   seed: 728
   conditions: Four paired restarts per side in one allocation with alternating order. Batch 1, seed 728, LoRA rank
     16 on q_proj and v_proj, bf16 SDPA, ULD and cross-entropy weighted equally. Each point uses four warmup and
     sixteen timed AdamW steps. Student next-token targets per second include both forwards, loss, backward, clipping
     and update. Geometric mean of the two point medians. Time excludes loading and byte alignment. GPU synchronization
-    bounds each timing interval. Default SDPA algorithm selection.
+    bounds each timing interval. The headline uses only the deterministic H100 comparison. The other GPU runs and
+    the original H100 run are separate checks. Final adapter hashes were computed outside the timed interval for
+    deterministic runs.
   points:
-  - label: 1024 characters, batch 1
+  - label: H100 deterministic · 1024 characters, batch 1
+    baseline: 1855.5148230167588
+    value: 1940.7414412983785
+  - label: H100 deterministic · 6144 characters, batch 1
+    baseline: 3698.2880073682486
+    value: 4310.750357869451
+  - label: H200 deterministic · 1024 characters, batch 1
+    baseline: 2087.3473904678885
+    value: 2181.883831600542
+  - label: H200 deterministic · 6144 characters, batch 1
+    baseline: 4127.37459509197
+    value: 4824.649149310944
+  - label: B200 deterministic · 1024 characters, batch 1
+    baseline: 2158.0263526123913
+    value: 2199.370335305536
+  - label: B200 deterministic · 6144 characters, batch 1
+    baseline: 4537.417736796624
+    value: 5246.894213576144
+  - label: B300 deterministic · 1024 characters, batch 1
+    baseline: 2154.7424270827632
+    value: 2112.4034195206723
+  - label: B300 deterministic · 6144 characters, batch 1
+    baseline: 4667.033545641923
+    value: 5162.37620004438
+  - label: H100 initial · 1024 characters, batch 1
     baseline: 893.6069151236384
     value: 887.8252492584131
-  - label: 6144 characters, batch 1
+  - label: H100 initial · 6144 characters, batch 1
     baseline: 2365.427648759826
     value: 2475.2189270026715
 optimization:
@@ -205,8 +242,9 @@ finetune:
   eval_data: ''
   post: ''
 partner:
-  used: Modal ran the Halo 1.3.1 measurements on fresh checkouts. Firecrawl sourced the Unicode Emoji 16.0 stress
-    cases and surveyed public writeups and manifests for training workloads.
+  used: Modal ran five paired jobs on H100, H200, B200 and B300 with Halo 1.3.1, plus independent GPU and CPU checks.
+    Firecrawl supplied 5,042 Unicode Emoji 16.0 stress cases and surveyed public writeups and manifests for training
+    workloads.
   url: https://huggingface.co/spaces/Farseen0/halo-rankonce
   video: ''
 final_review: true
@@ -221,28 +259,34 @@ builds_on:
 writeup: https://huggingface.co/spaces/Farseen0/halo-rankonce
 artifacts:
 - competition/rankonce/20261214T070452027675Z-H100.json
+- competition/rankonce/20261214T073014726644Z-B200.json
+- competition/rankonce/20261214T073014726644Z-B300.json
+- competition/rankonce/20261214T073014726644Z-H100.json
+- competition/rankonce/20261214T073014726644Z-H200.json
 - competition/rankonce/summary.json
 - competition/rankonce/unicode.json
+- competition/rankonce/validation.json
 agents:
 - name: OpenAI Codex
   model: GPT-6
-notes: Custom benchmark for teacher distillation. No reference row measures it. The published training logs retain
-  all eight measurements per GPU job and the separate warmup on each side. The Unicode check uses synthetic logits
-  and real tokenizer boundaries.
+notes: Custom benchmark for cross-tokenizer teacher distillation, which has no reference row. Repeated baseline
+  launches with default algorithms gave different long-input losses. Both sides now use deterministic algorithms.
+  The original comparison is included with its own initial.sh command. Logs contain all eight measured launches
+  per job and a separate warmup on each side. The Unicode check uses synthetic logits and real tokenizer boundaries.
 limitations: Extra retained memory is one byte per four student vocabulary entries per compared group. The benefit
   depends on how much of the step goes to sorting. This experiment covers one GPU at a time, with a frozen teacher
-  and a LoRA student. It does not establish multi-node behavior or downstream quality. The first H100 run completed
-  all timing pairs. Its two ancillary TP tests stopped at Modal’s port range before model execution. The conventions
-  run reached its 160 s limit. Two uncached tokenizer tests skipped.
+  and a LoRA student. It does not establish multi-node behavior or downstream quality. Two tensor-parallel trainer
+  tests hit the same port allocation error on both trees before model execution. The conventions rerun reported
+  26 failed, 756 passed, 4 skipped, 19 errors. See validation.json for the affected tests.
 extra:
   model: "LiquidAI/LFM2.5-1.2B-Instruct"
   teacher: "Qwen/Qwen3-4B-Instruct-2507"
   branch: "work"
-  measurement: "20261214T070452027675Z-H100.json"
+  measurement: "20261214T073014726644Z-H100.json"
   student_revision: "b9d816ab510f9a28dca37cb182e9da8b0226e13c"
   teacher_revision: "cdbee75f17c01a7cc42f958dc650907174af0554"
   dataset_revision: "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9"
   image: "public.ecr.aws/whitecircle/halo:hopper-1.3.1"
-  max_step_loss_delta: "0.004623889923095703"
+  max_step_loss_delta: "0.0"
   peak_allocated_bytes: "[[12358095360, 12106530304], [13515330560, 13283023872]]"
-  speedup: "1.019629658990513"
+  speedup: "1.1041490359636166"

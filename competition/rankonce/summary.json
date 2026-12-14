@@ -2,6 +2,270 @@
   {
     "gpu": "H100",
     "base": "b9da225f323f6deb8153d9db6b7fc401abca8b73",
+    "elapsed_s": 398.0070629119873,
+    "points": [
+      {
+        "label": "1024 characters, batch 1",
+        "gaps": {
+          "loss": 0.0,
+          "grad_norm": 0.0
+        },
+        "mean_loss": [
+          2.916112937425312,
+          2.916112937425312
+        ],
+        "relative_mean_gap": 0.0,
+        "baseline": 1855.5148230167588,
+        "value": 1940.7414412983785,
+        "peak_bytes": [
+          12358095360,
+          12106530304
+        ],
+        "paired_ratios": [
+          1.010499872643261,
+          1.0887115827935034,
+          1.0457162649788347,
+          1.0406892247561081
+        ],
+        "identical_adapters": true,
+        "speedup": 1.0459315211198665
+      },
+      {
+        "label": "6144 characters, batch 1",
+        "gaps": {
+          "loss": 0.0,
+          "grad_norm": 0.0
+        },
+        "mean_loss": [
+          2.4154412809171175,
+          2.4154412809171175
+        ],
+        "relative_mean_gap": 0.0,
+        "baseline": 3698.2880073682486,
+        "value": 4310.750357869451,
+        "peak_bytes": [
+          13515330560,
+          13283023872
+        ],
+        "paired_ratios": [
+          1.1574049966284472,
+          1.1755317407329702,
+          1.1555782352216206,
+          1.1561394306934878
+        ],
+        "identical_adapters": true,
+        "speedup": 1.1656069914730733
+      }
+    ],
+    "deterministic": true,
+    "baseline": 2619.5855048951717,
+    "value": 2892.4128098542674,
+    "speedup": 1.1041490359636166,
+    "job": "20261214T073014726644Z",
+    "file": "20261214T073014726644Z-H100.json",
+    "pilot": false
+  },
+  {
+    "gpu": "H200",
+    "base": "b9da225f323f6deb8153d9db6b7fc401abca8b73",
+    "elapsed_s": 384.186457157135,
+    "points": [
+      {
+        "label": "1024 characters, batch 1",
+        "gaps": {
+          "loss": 0.0,
+          "grad_norm": 0.0
+        },
+        "mean_loss": [
+          2.91608937163102,
+          2.91608937163102
+        ],
+        "relative_mean_gap": 0.0,
+        "baseline": 2087.3473904678885,
+        "value": 2181.883831600542,
+        "peak_bytes": [
+          12358095360,
+          12106530304
+        ],
+        "paired_ratios": [
+          1.048723934349422,
+          1.0610058776945144,
+          1.024136035378516,
+          1.0284819732808081
+        ],
+        "identical_adapters": true,
+        "speedup": 1.0452902289117592
+      },
+      {
+        "label": "6144 characters, batch 1",
+        "gaps": {
+          "loss": 0.0,
+          "grad_norm": 0.0
+        },
+        "mean_loss": [
+          2.4149103478381506,
+          2.4149103478381506
+        ],
+        "relative_mean_gap": 0.0,
+        "baseline": 4127.37459509197,
+        "value": 4824.649149310944,
+        "peak_bytes": [
+          13515330560,
+          13283023872
+        ],
+        "paired_ratios": [
+          1.1814544962066615,
+          1.1841671801266511,
+          1.1548378313528325,
+          1.1527134747100933
+        ],
+        "identical_adapters": true,
+        "speedup": 1.1689390042396761
+      }
+    ],
+    "deterministic": true,
+    "baseline": 2935.177096965137,
+    "value": 3244.5067378612193,
+    "speedup": 1.1053870450324506,
+    "job": "20261214T073014726644Z",
+    "file": "20261214T073014726644Z-H200.json",
+    "pilot": false
+  },
+  {
+    "gpu": "B200",
+    "base": "b9da225f323f6deb8153d9db6b7fc401abca8b73",
+    "elapsed_s": 400.3339204788208,
+    "points": [
+      {
+        "label": "1024 characters, batch 1",
+        "gaps": {
+          "loss": 0.0,
+          "grad_norm": 0.0
+        },
+        "mean_loss": [
+          2.916765526721352,
+          2.916765526721352
+        ],
+        "relative_mean_gap": 0.0,
+        "baseline": 2158.0263526123913,
+        "value": 2199.370335305536,
+        "peak_bytes": [
+          12358095360,
+          12106530304
+        ],
+        "paired_ratios": [
+          1.017042227785161,
+          1.0212793907670445,
+          0.9805282331271888,
+          1.004518706544944
+        ],
+        "identical_adapters": true,
+        "speedup": 1.0191582381017248
+      },
+      {
+        "label": "6144 characters, batch 1",
+        "gaps": {
+          "loss": 0.0,
+          "grad_norm": 0.0
+        },
+        "mean_loss": [
+          2.415497566524305,
+          2.415497566524305
+        ],
+        "relative_mean_gap": 0.0,
+        "baseline": 4537.417736796624,
+        "value": 5246.894213576144,
+        "peak_bytes": [
+          13515330560,
+          13283023872
+        ],
+        "paired_ratios": [
+          1.12720734238345,
+          1.1592347970091534,
+          1.1974922996551833,
+          1.1455225468273793
+        ],
+        "identical_adapters": true,
+        "speedup": 1.156361286955343
+      }
+    ],
+    "deterministic": true,
+    "baseline": 3129.1959109039444,
+    "value": 3397.0374572302862,
+    "speedup": 1.0855943679949938,
+    "job": "20261214T073014726644Z",
+    "file": "20261214T073014726644Z-B200.json",
+    "pilot": false
+  },
+  {
+    "gpu": "B300",
+    "base": "b9da225f323f6deb8153d9db6b7fc401abca8b73",
+    "elapsed_s": 386.7040934562683,
+    "points": [
+      {
+        "label": "1024 characters, batch 1",
+        "gaps": {
+          "loss": 0.0,
+          "grad_norm": 0.0
+        },
+        "mean_loss": [
+          2.916936711261147,
+          2.916936711261147
+        ],
+        "relative_mean_gap": 0.0,
+        "baseline": 2154.7424270827632,
+        "value": 2112.4034195206723,
+        "peak_bytes": [
+          12358095360,
+          12106530304
+        ],
+        "paired_ratios": [
+          1.0040239812619494,
+          0.9700412591718126,
+          0.9782458435857201,
+          0.9690786535205642
+        ],
+        "identical_adapters": true,
+        "speedup": 0.9803507802000203
+      },
+      {
+        "label": "6144 characters, batch 1",
+        "gaps": {
+          "loss": 0.0,
+          "grad_norm": 0.0
+        },
+        "mean_loss": [
+          2.415497566524305,
+          2.415497566524305
+        ],
+        "relative_mean_gap": 0.0,
+        "baseline": 4667.033545641923,
+        "value": 5162.37620004438,
+        "peak_bytes": [
+          13515330560,
+          13283023872
+        ],
+        "paired_ratios": [
+          1.1013966142466727,
+          1.1339769079661806,
+          1.1051642514005964,
+          1.0908281983043895
+        ],
+        "identical_adapters": true,
+        "speedup": 1.106136510388919
+      }
+    ],
+    "deterministic": true,
+    "baseline": 3171.1599123054575,
+    "value": 3302.275145687577,
+    "speedup": 1.0413461436849452,
+    "job": "20261214T073014726644Z",
+    "file": "20261214T073014726644Z-B300.json",
+    "pilot": false
+  },
+  {
+    "gpu": "H100",
+    "base": "b9da225f323f6deb8153d9db6b7fc401abca8b73",
     "elapsed_s": 679.6397883892059,
     "points": [
       {

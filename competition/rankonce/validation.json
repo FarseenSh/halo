@@ -1,0 +1,526 @@
+{
+  "base": {
+    "seconds": 71.172094875,
+    "hashes": {},
+    "checks": {
+      "prepare": {
+        "status": 0
+      },
+      "trainer": {
+        "status": 1,
+        "counts": [
+          "2 failed",
+          "60 passed"
+        ],
+        "failed_tests": [],
+        "errors": [],
+        "port_error": true
+      }
+    }
+  },
+  "candidate": {
+    "seconds": 115.600686693,
+    "hashes": {
+      "halo/trainers/distillation/uld.py": "270fd77c69a76e138f1575668b9648e2d4306c94a422f175f9e4eaa63b18daaf",
+      "tests/cpu/trainers/test_uld_distillation.py": "130d102ae7177baa4d8e62993be30a55f402c9d237d38d5b319feb23be3ea9e6",
+      "agent-docs/training-methods/distillation/teacher-distillation.md": "e05378e3e9056a2809a5522ed30b78b4fde11f9a0330c4b23e6517a926d2b0f3",
+      "competition/rankonce/projection.py": "54163a29e3d543b7ba0bc05848e67fdf865f4b459aaab746ea52bc4e1b932119",
+      "competition/rankonce/boundaries.py": "afbaf21d2cef4234fd23089b4ef3adf95237f9cc1be2f2cae4b718fb4cbb3029",
+      "competition/rankonce/gpu_check.py": "a83ca901d51136effb1527c93b1c20cae96bb125119538629f9d2c4a19fe09cf"
+    },
+    "checks": {
+      "prepare": {
+        "status": 0
+      },
+      "trainer": {
+        "status": 1,
+        "counts": [
+          "2 failed",
+          "64 passed"
+        ],
+        "failed_tests": [],
+        "errors": [],
+        "port_error": true
+      },
+      "boundary": {
+        "status": 0,
+        "values": {
+          "source": "https://www.unicode.org/Public/emoji/16.0/emoji-test.txt",
+          "codepoints_sha256": "9f7347c803e83fe35ee42a63e4ef01f57b821feb74c8df0249b8315417db05f6",
+          "tokenizers": [
+            [
+              "Qwen/Qwen3-0.6B",
+              "c1899de289a04d12100db370d81485cdf75e47ca"
+            ],
+            [
+              "allenai/Olmo-3-1025-7B",
+              "a81bae42db3975be1671e27b9c9a56da1a9f980f"
+            ]
+          ],
+          "seed": 728,
+          "examples": 5042,
+          "different_spans": 4883,
+          "groups": 26563,
+          "directions": 2,
+          "earlier_student": 0,
+          "earlier_teacher": 19275,
+          "batches": 316,
+          "synthetic_widths": [
+            521,
+            509
+          ],
+          "loss_and_gradient_exact": true,
+          "torch": "2.11.0+cu130"
+        }
+      }
+    }
+  },
+  "conventions": {
+    "seconds": 611.421568946,
+    "hashes": {
+      "halo/trainers/distillation/uld.py": "270fd77c69a76e138f1575668b9648e2d4306c94a422f175f9e4eaa63b18daaf",
+      "tests/cpu/trainers/test_uld_distillation.py": "130d102ae7177baa4d8e62993be30a55f402c9d237d38d5b319feb23be3ea9e6",
+      "agent-docs/training-methods/distillation/teacher-distillation.md": "e05378e3e9056a2809a5522ed30b78b4fde11f9a0330c4b23e6517a926d2b0f3",
+      "competition/rankonce/projection.py": "54163a29e3d543b7ba0bc05848e67fdf865f4b459aaab746ea52bc4e1b932119",
+      "competition/rankonce/boundaries.py": "afbaf21d2cef4234fd23089b4ef3adf95237f9cc1be2f2cae4b718fb4cbb3029",
+      "competition/rankonce/gpu_check.py": "a83ca901d51136effb1527c93b1c20cae96bb125119538629f9d2c4a19fe09cf"
+    },
+    "checks": {
+      "lint": {
+        "status": 0
+      },
+      "format": {
+        "status": 0
+      },
+      "conventions": {
+        "status": 1,
+        "counts": [
+          "26 failed",
+          "756 passed",
+          "4 skipped",
+          "19 errors"
+        ],
+        "failed_tests": [
+          "FAILED tests/cpu/conventions/test_ep_grad_scoring.py::test_routing_pinned_on_its_own_picks_changes_nothing[gpt_oss]",
+          "FAILED tests/cpu/conventions/test_first_step_checks.py::test_the_recorder_catches_a_backward_through_an_in_place_collective",
+          "FAILED tests/cpu/conventions/test_gloo_harness.py::test_the_store_outlives_the_first_rank_to_exit",
+          "FAILED tests/cpu/conventions/test_gloo_harness.py::test_each_rank_starts_with_torchrun_omp_threads_and_partial_state_keeps_them[torchrun_default-one_rank]",
+          "FAILED tests/cpu/conventions/test_gloo_harness.py::test_each_rank_starts_with_torchrun_omp_threads_and_partial_state_keeps_them[torchrun_default-two_ranks]",
+          "FAILED tests/cpu/conventions/test_gloo_harness.py::test_each_rank_starts_with_torchrun_omp_threads_and_partial_state_keeps_them[caller_export-one_rank]",
+          "FAILED tests/cpu/conventions/test_gloo_harness.py::test_each_rank_starts_with_torchrun_omp_threads_and_partial_state_keeps_them[caller_export-two_ranks]",
+          "FAILED tests/cpu/conventions/test_gloo_harness.py::test_ranks_waiting_on_a_peer_that_polls_without_end_are_killed_at_the_stall_bound",
+          "FAILED tests/cpu/conventions/test_gloo_harness.py::test_a_rank_held_writing_its_stderr_still_reports_its_stacks",
+          "FAILED tests/cpu/conventions/test_gloo_harness.py::test_a_rank_whose_main_thread_waits_on_the_host_still_reports_its_stacks",
+          "FAILED tests/cpu/conventions/test_group_max_abs_diff.py::test_group_max_abs_diff_reads_identity_difference_and_nan",
+          "FAILED tests/cpu/conventions/test_harness_family_rosters.py::test_a_family_one_tree_lacks_never_reaches_its_families[cp_equivalence-checkout]",
+          "FAILED tests/cpu/conventions/test_harness_family_rosters.py::test_a_family_one_tree_lacks_never_reaches_its_families[cp_equivalence-head]",
+          "FAILED tests/cpu/conventions/test_host_peak_rss.py::test_the_peak_follows_an_allocation_and_restarts_on_a_reset",
+          "FAILED tests/cpu/conventions/test_offline_grpo_oracles.py::test_every_rank_collates_rank_zeros_kl_rows",
+          "FAILED tests/cpu/conventions/test_offline_grpo_oracles.py::test_a_scan_that_raises_on_rank_zero_raises_on_every_rank",
+          "FAILED tests/cpu/conventions/test_offline_grpo_oracles.py::test_kl_rows_of_a_tied_moe_clear_on_the_doubled_head_the_check_compares",
+          "FAILED tests/cpu/conventions/test_port_allocation.py::test_ports_lie_below_the_ephemeral_range",
+          "FAILED tests/cpu/conventions/test_port_allocation.py::test_concurrent_xdist_workers_never_share_a_port",
+          "FAILED tests/cpu/conventions/test_port_allocation.py::test_sessions_that_share_a_pid_draw_apart",
+          "FAILED tests/cpu/conventions/test_port_allocation.py::test_a_listening_port_is_never_handed_out",
+          "FAILED tests/cpu/conventions/test_port_allocation.py::test_a_port_in_time_wait_is_never_handed_out",
+          "FAILED tests/cpu/conventions/test_routed_first_step.py::test_the_clean_path_passes_every_routed_check_a_clear_factor_inside[ep1]",
+          "FAILED tests/cpu/conventions/test_routed_first_step.py::test_the_clean_path_passes_every_routed_check_a_clear_factor_inside[etp2]",
+          "FAILED tests/cpu/conventions/test_routed_first_step.py::test_a_halved_combine_fails_the_outputs_and_the_gradients_a_clear_factor_past[ep1]",
+          "FAILED tests/cpu/conventions/test_routed_first_step.py::test_a_halved_combine_fails_the_outputs_and_the_gradients_a_clear_factor_past[etp2]"
+        ],
+        "errors": [
+          "ERROR tests/cpu/conventions/test_first_step_capture.py::test_the_layout_holds_plain_replicas_and_plain_routed_params[qwen3_moe]",
+          "ERROR tests/cpu/conventions/test_first_step_capture.py::test_the_layout_holds_plain_replicas_and_plain_routed_params[gpt_oss]",
+          "ERROR tests/cpu/conventions/test_first_step_capture.py::test_every_dense_parameter_is_captured_whole_and_no_plain_routed_one[qwen3_moe]",
+          "ERROR tests/cpu/conventions/test_first_step_capture.py::test_every_dense_parameter_is_captured_whole_and_no_plain_routed_one[gpt_oss]",
+          "ERROR tests/cpu/conventions/test_first_step_capture.py::test_the_captured_gradient_is_the_references[qwen3_moe]",
+          "ERROR tests/cpu/conventions/test_first_step_capture.py::test_the_captured_gradient_is_the_references[gpt_oss]",
+          "ERROR tests/cpu/conventions/test_first_step_capture.py::test_a_hand_sliced_parameter_is_gathered_over_the_tp_group",
+          "ERROR tests/cpu/conventions/test_first_step_capture.py::test_a_parameter_left_out_of_the_capture_fails_dense_coverage[qwen3_moe]",
+          "ERROR tests/cpu/conventions/test_first_step_capture.py::test_a_parameter_left_out_of_the_capture_fails_dense_coverage[gpt_oss]",
+          "ERROR tests/cpu/conventions/test_first_step_capture.py::test_a_parameter_without_its_gradient_raises[qwen3_moe]",
+          "ERROR tests/cpu/conventions/test_first_step_capture.py::test_a_parameter_without_its_gradient_raises[gpt_oss]",
+          "ERROR tests/cpu/conventions/test_routed_first_step.py::test_a_dropped_expert_tp_reduce_fails_the_outputs_a_clear_factor_past",
+          "ERROR tests/cpu/conventions/test_routed_first_step.py::test_an_uncompared_router_or_an_expert_zero_on_one_side_fails",
+          "ERROR tests/cpu/conventions/test_routed_first_step.py::test_a_token_naming_one_expert_twice_fails_by_name",
+          "ERROR tests/cpu/conventions/test_routed_first_step.py::test_a_step_with_nothing_recorded_or_pinned_fails_by_name",
+          "ERROR tests/cpu/conventions/test_weight_update_checks.py::test_a_healthy_run_steps_every_tensor_and_moves_the_movable_ones",
+          "ERROR tests/cpu/conventions/test_weight_update_checks.py::test_norms_the_optimizer_never_steps_fail[no_decay_group_unstepped]",
+          "ERROR tests/cpu/conventions/test_weight_update_checks.py::test_norms_the_optimizer_never_steps_fail[norm_gradients_dropped]",
+          "ERROR tests/cpu/conventions/test_weight_update_checks.py::test_a_zero_learning_rate_fails_the_movable_tensors"
+        ],
+        "port_error": true
+      }
+    }
+  },
+  "gpu": {
+    "seconds": 71.674579882,
+    "hashes": {
+      "halo/trainers/distillation/uld.py": "270fd77c69a76e138f1575668b9648e2d4306c94a422f175f9e4eaa63b18daaf",
+      "tests/cpu/trainers/test_uld_distillation.py": "130d102ae7177baa4d8e62993be30a55f402c9d237d38d5b319feb23be3ea9e6",
+      "agent-docs/training-methods/distillation/teacher-distillation.md": "e05378e3e9056a2809a5522ed30b78b4fde11f9a0330c4b23e6517a926d2b0f3",
+      "competition/rankonce/projection.py": "54163a29e3d543b7ba0bc05848e67fdf865f4b459aaab746ea52bc4e1b932119",
+      "competition/rankonce/boundaries.py": "afbaf21d2cef4234fd23089b4ef3adf95237f9cc1be2f2cae4b718fb4cbb3029",
+      "competition/rankonce/gpu_check.py": "a83ca901d51136effb1527c93b1c20cae96bb125119538629f9d2c4a19fe09cf"
+    },
+    "checks": {
+      "cuda": {
+        "status": 0,
+        "values": [
+          {
+            "widths": [
+              11,
+              11
+            ],
+            "dtype": "torch.float32",
+            "sort_calls": [
+              12,
+              6
+            ],
+            "exact": true
+          },
+          {
+            "widths": [
+              11,
+              11
+            ],
+            "dtype": "torch.bfloat16",
+            "sort_calls": [
+              12,
+              6
+            ],
+            "exact": true
+          },
+          {
+            "widths": [
+              65536,
+              151669
+            ],
+            "dtype": "torch.float32",
+            "sort_calls": [
+              12,
+              6
+            ],
+            "exact": true
+          },
+          {
+            "widths": [
+              65536,
+              151669
+            ],
+            "dtype": "torch.bfloat16",
+            "sort_calls": [
+              12,
+              6
+            ],
+            "exact": true
+          },
+          {
+            "widths": [
+              151669,
+              65536
+            ],
+            "dtype": "torch.float32",
+            "sort_calls": [
+              12,
+              6
+            ],
+            "exact": true
+          },
+          {
+            "widths": [
+              151669,
+              65536
+            ],
+            "dtype": "torch.bfloat16",
+            "sort_calls": [
+              12,
+              6
+            ],
+            "exact": true
+          }
+        ]
+      },
+      "projection": {
+        "status": 0,
+        "values": {
+          "device": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu130",
+          "seed": 728,
+          "points": [
+            {
+              "groups": 64,
+              "earlier_each": 8,
+              "student": 64402,
+              "teacher": 151669,
+              "chunk": 176,
+              "exact": true,
+              "ms": {
+                "checkpoint": [
+                  6.946701750001338,
+                  6.900950249999482,
+                  6.923508999999939,
+                  6.983905249999367,
+                  6.997988250001086,
+                  6.985164499999641
+                ],
+                "packed": [
+                  4.619419249999979,
+                  4.6191092500009745,
+                  4.720242750000381,
+                  4.685322749999443,
+                  4.7036835000007216,
+                  4.677238999999389
+                ]
+              },
+              "peak_extra_bytes": {
+                "checkpoint": [
+                  664973824,
+                  664973824,
+                  664973824,
+                  664973824,
+                  664973824,
+                  664973824
+                ],
+                "packed": [
+                  572562944,
+                  572562944,
+                  572562944,
+                  572562944,
+                  572562944,
+                  572562944
+                ]
+              },
+              "ratio": 1.487905486978758
+            },
+            {
+              "groups": 512,
+              "earlier_each": 64,
+              "student": 64402,
+              "teacher": 151669,
+              "chunk": 176,
+              "exact": true,
+              "ms": {
+                "checkpoint": [
+                  44.964517749999544,
+                  44.92350374999887,
+                  45.03387249999946,
+                  44.9279747500011,
+                  45.059202499999174,
+                  45.00241899999935
+                ],
+                "packed": [
+                  26.836590499998536,
+                  26.77315450000073,
+                  26.855736250000817,
+                  26.84263075000004,
+                  26.83113174999896,
+                  26.763637000000173
+                ]
+              },
+              "peak_extra_bytes": {
+                "checkpoint": [
+                  1504620032,
+                  1504620032,
+                  1504620032,
+                  1504620032,
+                  1504620032,
+                  1504620032
+                ],
+                "packed": [
+                  1251947008,
+                  1251947008,
+                  1251947008,
+                  1251947008,
+                  1251947008,
+                  1251947008
+                ]
+              },
+              "ratio": 1.6763695751966274
+            },
+            {
+              "groups": 2048,
+              "earlier_each": 256,
+              "student": 64402,
+              "teacher": 151669,
+              "chunk": 176,
+              "exact": true,
+              "ms": {
+                "checkpoint": [
+                  173.3787479999993,
+                  173.38445000000036,
+                  173.3779430000002,
+                  173.2999767500001,
+                  173.2841612499989,
+                  173.2487530000011
+                ],
+                "packed": [
+                  102.47178800000079,
+                  102.44266824999926,
+                  102.44256900000082,
+                  102.3538752499995,
+                  102.52085399999977,
+                  102.43228749999922
+                ]
+              },
+              "peak_extra_bytes": {
+                "checkpoint": [
+                  1510939136,
+                  1510939136,
+                  1510939136,
+                  1510939136,
+                  1510939136,
+                  1510939136
+                ],
+                "packed": [
+                  1278137344,
+                  1278137344,
+                  1278137344,
+                  1278137344,
+                  1278137344,
+                  1278137344
+                ]
+              },
+              "ratio": 1.6920590492666165
+            },
+            {
+              "groups": 64,
+              "earlier_each": 8,
+              "student": 151669,
+              "teacher": 64402,
+              "chunk": 176,
+              "exact": true,
+              "ms": {
+                "checkpoint": [
+                  8.23613000000023,
+                  8.209413999999526,
+                  8.376685750000945,
+                  8.508151500000949,
+                  8.517058750001638,
+                  8.515499250000502
+                ],
+                "packed": [
+                  6.8558264999989404,
+                  6.799217250000211,
+                  6.871937249998794,
+                  6.922786000000514,
+                  6.9984647499996555,
+                  6.976437999998808
+                ]
+              },
+              "peak_extra_bytes": {
+                "checkpoint": [
+                  643438592,
+                  643438592,
+                  643438592,
+                  643438592,
+                  643438592,
+                  643438592
+                ],
+                "packed": [
+                  500761600,
+                  500761600,
+                  500761600,
+                  500761600,
+                  500761600,
+                  500761600
+                ]
+              },
+              "ratio": 1.224006958603011
+            },
+            {
+              "groups": 512,
+              "earlier_each": 64,
+              "student": 151669,
+              "teacher": 64402,
+              "chunk": 176,
+              "exact": true,
+              "ms": {
+                "checkpoint": [
+                  49.464343000000355,
+                  49.31265100000104,
+                  49.544201000001564,
+                  49.324997999999454,
+                  49.50776999999995,
+                  49.363606000000004
+                ],
+                "packed": [
+                  35.89638024999964,
+                  35.861637249999134,
+                  35.915571749999486,
+                  35.82569725000084,
+                  35.90928299999874,
+                  35.92671749999887
+                ]
+              },
+              "peak_extra_bytes": {
+                "checkpoint": [
+                  1445397504,
+                  1445397504,
+                  1445397504,
+                  1445397504,
+                  1445397504,
+                  1445397504
+                ],
+                "packed": [
+                  1058333696,
+                  1058333696,
+                  1058333696,
+                  1058333696,
+                  1058333696,
+                  1058333696
+                ]
+              },
+              "ratio": 1.3763252719485548
+            },
+            {
+              "groups": 2048,
+              "earlier_each": 256,
+              "student": 151669,
+              "teacher": 64402,
+              "chunk": 176,
+              "exact": true,
+              "ms": {
+                "checkpoint": [
+                  189.8340822499982,
+                  189.68249674999882,
+                  189.8497872500009,
+                  189.7230840000006,
+                  189.8592202499998,
+                  189.7246877499974
+                ],
+                "packed": [
+                  137.10341550000038,
+                  136.68408374999785,
+                  137.06733649999947,
+                  136.50881075000143,
+                  137.10747174999938,
+                  136.71443275000073
+                ]
+              },
+              "peak_extra_bytes": {
+                "checkpoint": [
+                  1451716608,
+                  1451716608,
+                  1451716608,
+                  1451716608,
+                  1451716608,
+                  1451716608
+                ],
+                "packed": [
+                  1118686720,
+                  1118686720,
+                  1118686720,
+                  1118686720,
+                  1118686720,
+                  1118686720
+                ]
+              },
+              "ratio": 1.3863551654288804
+            }
+          ]
+        }
+      }
+    }
+  }
+}
