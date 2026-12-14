@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 import torch
 import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint
 
 from halo.data.token_alignment import reject_tokenizer_without_byte_offsets, resolve_unicode_form
 from halo.kernels.logprobs import checkpointed_chunks, logit_chunk_rows
@@ -105,14 +106,42 @@ def resolve_aligned_groups(
     )
 
 
-def sorted_probability_l1(student_logprobs: torch.Tensor, teacher_logprobs: torch.Tensor) -> torch.Tensor:
-    """``[rows]`` L1 distance between the two sides' probabilities sorted in descending order, the narrower side
-    padded with zeros: a comparison that needs no shared vocabulary."""
-    student = student_logprobs.exp().sort(dim=-1, descending=True).values
-    teacher = teacher_logprobs.exp().sort(dim=-1, descending=True).values
+def _ranked_distance(student: torch.Tensor, teacher: torch.Tensor):
+    """The row losses, shared-rank differences and the exact student permutation (including ties)."""
+    student, order = student.sort(dim=-1, descending=True)
+    teacher = teacher.sort(dim=-1, descending=True).values
     width = min(student.size(-1), teacher.size(-1))
-    shared = (student[..., :width] - teacher[..., :width]).abs().sum(-1)
-    return shared + student[..., width:].sum(-1) + teacher[..., width:].sum(-1)
+    difference = student[..., :width] - teacher[..., :width]
+    loss = difference.abs().sum(-1) + student[..., width:].sum(-1) + teacher[..., width:].sum(-1)
+    return loss, difference, order
+
+
+def sorted_probability_l1(student_logprobs: torch.Tensor, teacher_logprobs: torch.Tensor) -> torch.Tensor:
+    """Row-wise L1 of the two sides' sorted probabilities, with zero padding on the narrower side."""
+    return _ranked_distance(student_logprobs.exp(), teacher_logprobs.exp())[0]
+
+
+class _RankedStudentLoss(torch.autograd.Function):
+    """Frozen teacher. Store only the student L1 slopes, four ternary values per byte in vocabulary order."""
+
+    @staticmethod
+    def forward(ctx, student, teacher):
+        loss, difference, order = _ranked_distance(student, teacher)
+        # Codes 0, 1, 2 mean -1, 0, +1. A student-only tail enters the loss as a sum, with slope +1.
+        width = student.size(-1)
+        codes = torch.full((*student.shape[:-1], (width + 3) // 4 * 4), 2, dtype=torch.uint8, device=student.device)
+        codes.scatter_(-1, order[..., : difference.size(-1)], difference.sign().add_(1).to(torch.uint8))
+        a, b, c, d = codes.chunk(4, dim=-1)
+        ctx.save_for_backward(a | (b << 2) | (c << 4) | (d << 6))
+        ctx.width = width
+        return loss
+
+    @staticmethod
+    def backward(ctx, grad):
+        (packed,) = ctx.saved_tensors
+        codes = torch.cat([packed & 3, (packed >> 2) & 3, (packed >> 4) & 3, packed >> 6], dim=-1)
+        slopes = codes[..., : ctx.width].to(grad.dtype).sub_(1)
+        return slopes * grad.unsqueeze(-1), None
 
 
 def uld_terms(student_logprobs: torch.Tensor, teacher_logprobs: torch.Tensor) -> torch.Tensor:
@@ -164,7 +193,7 @@ def aligned_group_terms(
     its inputs at its :class:`GroupSide` rows, which its callable projects to ``[rows, vocab]`` logits, the teacher's
     with no gradient. A group merges by the chain rule: the softened log-probs at its last token's row plus the
     log-probs of its earlier tokens, so a one-token group keeps its plain distribution. Every pass runs a chunk of rows
-    under a non-reentrant checkpoint, so no fp32 plane or sort outlives its chunk."""
+    under a non-reentrant checkpoint. ULD retains two bits per student entry to avoid replaying either sort."""
     count = groups.count
     student_offsets = _earlier_token_logprobs(
         student_logits, [rows[count:] for rows in student_rows], groups.student, count, temperature, chunk_rows
@@ -182,6 +211,22 @@ def aligned_group_terms(
         return comparison(student + student_offset.unsqueeze(-1), teacher + teacher_offset.unsqueeze(-1))
 
     last_rows = [rows[:count] for rows in (*student_rows, *teacher_rows)]
+    if comparison is uld_terms and torch.is_grad_enabled():
+        # Only the student projection through exp needs replay. Its ordinary backward still reaches both the
+        # head and the earlier-token offsets. Sorting and the frozen teacher are outside this checkpoint.
+        def probabilities(offset: torch.Tensor, *inputs: torch.Tensor) -> torch.Tensor:
+            return (softened_log_probs(student_logits(*inputs), temperature) + offset.unsqueeze(-1)).exp()
+
+        losses = []
+        parts = [t.split(chunk_rows) for t in (student_offsets, teacher_offsets, *last_rows)]
+        for student_offset, teacher_offset, *rows in zip(*parts, strict=True):
+            student = checkpoint(probabilities, student_offset, *rows[:student_inputs], use_reentrant=False)
+            with torch.no_grad():
+                teacher = softened_log_probs(teacher_logits(*rows[student_inputs:]), temperature)
+                target = (teacher + teacher_offset.unsqueeze(-1)).exp()
+            losses.append(_RankedStudentLoss.apply(student, target))
+            del student, target, teacher
+        return torch.cat(losses).unsqueeze(-1)
     chunks = checkpointed_chunks(per_group, student_offsets, teacher_offsets, *last_rows, chunk_rows=chunk_rows)
     return torch.cat(list(chunks))
 

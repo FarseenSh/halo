@@ -15,7 +15,11 @@ from halo.data.pipeline.text_rows import build_chat_row_processor
 from halo.data.token_alignment import align_byte_spans
 from halo.kernels.logprobs import LABEL_IGNORE_INDEX
 from halo.trainers.distillation.teacher_distillation import DistributedTeacherDistillationTrainer
-from halo.trainers.distillation.uld import require_group_comparison, resolve_aligned_groups
+from halo.trainers.distillation.uld import (
+    aligned_group_terms,
+    require_group_comparison,
+    resolve_aligned_groups,
+)
 from tests.common.models import GLM4_FLASH, QWEN3_0_6B
 from tests.common.tokenizers import load_cached_tokenizer
 
@@ -311,6 +315,48 @@ def test_one_tokenizer_on_both_sides_with_equal_logits_scores_zero():
     assert trainer.stored["aligned_token_frac"].item() == 1.0, "every supervised token must be compared"
     trainer = _trainer_on(logits, logits + 0.5 * _seeded_logits(*logits.shape, seed=1))
     assert trainer.compute_loss(trainer.model, batch).item() > 1e-2
+
+
+@pytest.mark.parametrize(("student_width", "teacher_width"), [(11, 9), (12, 13), (13, 13), (14, 17)])
+def test_ranked_loss_reuses_forward_slopes_across_chunks(student_width, teacher_width):
+    """Compare to ordinary autograd, including exact ties, an unmatched tail and multi-token offsets."""
+    batch = _gold_batch()
+    groups = resolve_aligned_groups(
+        batch["student_group_ids"],
+        batch["teacher_group_ids"],
+        batch["input_ids"],
+        batch["teacher_input_ids"],
+        batch["labels"][:, 1:] != LABEL_IGNORE_INDEX,
+    )
+    student = _gold_logits(len(STUDENT_IDS), student_width, 0.1)
+    teacher = _gold_logits(len(TEACHER_IDS), teacher_width, 0.4)
+    student[0].zero_()
+    teacher[0].zero_()
+    student[1, ::2] = -torch.inf
+    student = student[groups.student.columns].requires_grad_()
+    teacher = teacher[groups.teacher.columns]
+    comparison = require_group_comparison("uld")
+
+    def evaluate(compare):
+        calls = []
+
+        def project_teacher(x):
+            calls.append(x.size(0))
+            return x
+
+        loss = aligned_group_terms(
+            nn.Identity(), [student], project_teacher, [teacher], groups, compare, TEMPERATURE, chunk_rows=2
+        )
+        forward_calls = len(calls)
+        weights = torch.linspace(-0.7, 1.3, groups.count).unsqueeze(1)
+        grad = torch.autograd.grad(loss, student, grad_outputs=weights)[0]
+        return loss, grad, len(calls) - forward_calls
+
+    reference, gradient, _ = evaluate(lambda x, y: comparison(x, y))
+    actual, updated, replayed = evaluate(comparison)
+    torch.testing.assert_close(actual, reference, rtol=0, atol=0)
+    torch.testing.assert_close(updated, gradient, rtol=0, atol=0)
+    assert replayed == 0
 
 
 if __name__ == "__main__":

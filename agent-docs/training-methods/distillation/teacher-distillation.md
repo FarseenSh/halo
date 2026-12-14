@@ -85,7 +85,9 @@ Per group, each side's distribution merges by the chain rule: the softened log-p
 
 `uld` sums `|p_s − p_t|` over the two sides' probabilities sorted in descending order, the narrower vocabulary padded with zeros. It is not scaled by `distill_temperature²`, as in GOLD.
 
-The script refuses, before the teacher's weights load: an image run (the processor renders those rows), `tokenizer_backend: gigatoken` (it returns no offsets), and a tokenizer that is not a fast ByteLevel BPE or a byte-fallback BPE whose decoder keeps the leading space (Llama 2 and Mistral v0.1 strip it). The config refuses `apply_hard_labels`, whose gate is per student token. `use_chunked_distillation_loss` applies: the teacher's backbone runs on its own ids and each side is projected at its own group rows, every chunk of the merge and the sort under a checkpoint.
+The script refuses, before the teacher's weights load: an image run (the processor renders those rows), `tokenizer_backend: gigatoken` (it returns no offsets), and a tokenizer that is not a fast ByteLevel BPE or a byte-fallback BPE whose decoder keeps the leading space (Llama 2 and Mistral v0.1 strip it). The config refuses `apply_hard_labels`, whose gate is per student token. `use_chunked_distillation_loss` applies: the teacher's backbone runs on its own ids and each side is projected at its own group rows, with the student projection checkpointed.
+
+During training, each chunk sorts both probability rows once. The derivative with respect to each sorted student probability is the sign of its difference from the teacher at the same rank. It is zero on equality and +1 in the unmatched student tail. Scattering these slopes back through the actual sort permutation preserves ties. Four slopes fit in one byte. Backward recomputes the student probabilities and follows their usual gradient through the group offsets and the projection. It skips both sorts and the frozen teacher’s last-token projection. The added storage is the number of compared groups times the student vocabulary width rounded up to a multiple of four, divided by four, in bytes.
 
 ### Chunked loss
 

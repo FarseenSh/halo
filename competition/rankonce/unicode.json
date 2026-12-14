@@ -1,0 +1,28 @@
+{
+  "source": "https://www.unicode.org/Public/emoji/16.0/emoji-test.txt",
+  "codepoints_sha256": "9f7347c803e83fe35ee42a63e4ef01f57b821feb74c8df0249b8315417db05f6",
+  "tokenizers": [
+    [
+      "Qwen/Qwen3-0.6B",
+      "c1899de289a04d12100db370d81485cdf75e47ca"
+    ],
+    [
+      "allenai/Olmo-3-1025-7B",
+      "a81bae42db3975be1671e27b9c9a56da1a9f980f"
+    ]
+  ],
+  "seed": 728,
+  "examples": 5042,
+  "different_spans": 4883,
+  "groups": 26563,
+  "directions": 2,
+  "earlier_student": 0,
+  "earlier_teacher": 19275,
+  "batches": 316,
+  "synthetic_widths": [
+    521,
+    509
+  ],
+  "loss_and_gradient_exact": true,
+  "torch": "2.10.0"
+}
